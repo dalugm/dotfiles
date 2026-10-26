@@ -6,7 +6,7 @@ else
     kerl_options+=("--disable-debug" "--without-javac")
 fi
 
-command_exists brew && kerl_options+=("--with-ssl=/usr/local/opt/openssl@1.1")
+# Let kerl select the OpenSSL version for the Erlang/OTP release.
 
 export KERL_BUILD_DOCS="yes"
 export KERL_CONFIGURE_OPTIONS="${kerl_options[*]}"

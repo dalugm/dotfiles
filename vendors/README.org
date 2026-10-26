@@ -2,6 +2,12 @@
 
 Collection of simple tools I use.
 
+** Configuration Templates
+
+- =.scalafmt.conf= targets Scala 3 and pins Scalafmt 3.11.5.
+- =eslint.legacy.config.js= preserves an older flat-config example, including the
+  core =semi= rule. Copy it to =eslint.config.js= when using it in a project.
+
 ** Build
 
 *** shell

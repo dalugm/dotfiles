@@ -1,3 +1,18 @@
+fork = false
+frame = "full"
+idle = true
+maximized = false
+
+# # In reality found dynamically on $PATH if unset.
+# neovim-bin = "/usr/bin/nvim"
+
+no-multigrid = false
+srgb = false
+tabs = true
+title-hidden = true
+vsync = true
+wsl = false
+
 [font]
 # Will use the bundled FiraCode Nerd Font by default.
 normal = [
@@ -10,19 +25,3 @@ normal = [
   "Unifont",
 ]
 size = 17
-
-fork = false
-frame = "full"
-idle = true
-maximized = false
-
-# # In reality found dynamically on $PATH if unset.
-# neovim-bin = "/usr/bin/nvim"
-
-no-multigrid = false
-srgb = false
-tabs = true
-theme = "default"
-title-hidden = true
-vsync = true
-wsl = false

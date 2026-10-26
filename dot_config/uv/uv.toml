@@ -1,5 +1,20 @@
 # --no-config -i https://pypi.org/simple/
 
 [[index]]
+name = "aliyun"
+url = "https://mirrors.aliyun.com/pypi/simple/"
+
+[[index]]
+name = "tuna"
 url = "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple/"
-default = true
+
+[[index]]
+name = "huawei"
+url = "https://repo.huaweicloud.com/repository/pypi/simple/"
+
+[[index]]
+name = "tencent"
+url = "https://mirrors.cloud.tencent.com/pypi/simple/"
+
+## default will remove the pypi default source
+#default = true

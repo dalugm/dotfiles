@@ -1,43 +1,51 @@
-# List available recipes
+# Keep command names and behavior independent of the dotfiles manager.
+
+# List commands in workflow order
+[private]
 default:
-  @just --list
+    @just --list --unsorted
 
-# Initialize chezmoi and apply dotfiles
+# Initialize this machine from the repository
+[group('Setup')]
 init:
-  chezmoi init --source {{justfile_directory()}} --apply
+    chezmoi init --source {{ quote(justfile_directory()) }} --apply
 
-# Apply dotfiles
-apply:
-  chezmoi apply -v
+# Open a shell in the repository
+[group('Setup')]
+shell:
+    chezmoi cd
 
-# Edit a file with chezmoi
-edit target:
-  chezmoi edit {{target}}
-
-# Add a file to chezmoi
-add target:
-  chezmoi add {{target}}
-
-# Show diff between source and target
-diff:
-  chezmoi diff
-
-# Show status
+# Summarize differences between repository and local configuration
+[group('Inspect')]
 status:
-  chezmoi status
+    chezmoi status
 
-# Update dotfiles from remote
+# Preview changes that apply would make locally
+[group('Inspect')]
+diff:
+    chezmoi diff
+
+# Update this repository from managed local configuration
+[group('Transfer')]
 update:
-  chezmoi update -v
+    chezmoi re-add
 
-# Enter chezmoi source directory
-cd:
-  chezmoi cd
+# Apply repository configuration to this machine
+[group('Transfer')]
+apply:
+    chezmoi apply -v
 
-# Remove a file from chezmoi management
-forget target:
-  chezmoi forget {{target}}
+# Track a local file or directory in the repository
+[group('Manage')]
+track path:
+    chezmoi add -- {{ quote(path) }}
 
-# Re-add all managed files
-re-add:
-  chezmoi re-add
+# Edit the repository copy of a managed file
+[group('Manage')]
+edit path:
+    chezmoi edit -- {{ quote(path) }}
+
+# Stop tracking a file or directory
+[group('Manage')]
+untrack path:
+    chezmoi forget -- {{ quote(path) }}

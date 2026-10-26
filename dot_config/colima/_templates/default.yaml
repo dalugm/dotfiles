@@ -2,11 +2,12 @@
 # https://github.com/abiosoft/colima/blob/main/docs/CONFIG.md
 
 arch: aarch64
-cpu: 2
-memory: 4
+cpu: 4
+memory: 12
 disk: 200
 
 vmType: vz
+rosetta: false
 mountType: virtiofs
 
 docker:
