@@ -1,5 +1,6 @@
-\.config/zsh/.*
-!\.config/zsh/.zshrc
-
-\.config/bash/.*
-!\.config/bash/.bashrc
+# Machine-specific shell settings and generated caches stay local.
+dot_config/bash/bashrc.local
+dot_config/zsh/zshrc.local
+dot_cache/zsh/
+dot_docker/config.json
+dot_docker/private_config.json

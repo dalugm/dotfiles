@@ -1,8 +1,10 @@
 # ${HOME}/.zshrc — interactive shell configuration
-[[ -z "$PS1" ]] && return
+[[ -o interactive ]] || return
+
+[[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ]] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 
 # Path to zsh configs, distributed into smaller files
-export ZSH="$HOME/.config/zsh"
+export ZSH_CONFIG_DIR="$XDG_CONFIG_HOME/zsh"
 
 ### Environment
 
@@ -46,10 +48,10 @@ bindkey '^r' history-incremental-search-backward
 
 ### Source modules
 
-[[ -f "$ZSH"/function.zsh ]] && . "$ZSH/function.zsh"
-[[ -f "$ZSH"/alias.zsh ]] && . "$ZSH/alias.zsh"
-[[ -f "$ZSH"/completion.zsh ]] && . "$ZSH/completion.zsh"
-[[ -f "$ZSH"/plugins/colorman.sh ]] && . "$ZSH/plugins/colorman.sh"
+[[ -f "$ZSH_CONFIG_DIR"/function.zsh ]] && . "$ZSH_CONFIG_DIR/function.zsh"
+[[ -f "$ZSH_CONFIG_DIR"/alias.zsh ]] && . "$ZSH_CONFIG_DIR/alias.zsh"
+[[ -f "$ZSH_CONFIG_DIR"/completion.zsh ]] && . "$ZSH_CONFIG_DIR/completion.zsh"
+[[ -f "$ZSH_CONFIG_DIR"/plugins/colorman.sh ]] && . "$ZSH_CONFIG_DIR/plugins/colorman.sh"
 
 ### Prompt
 
@@ -57,15 +59,15 @@ autoload -Uz promptinit && promptinit
 autoload -U colors && colors      # ls colors
 
 PROMPT_RANDOM_CANDIDATES=(bash simple zsh)
-[[ -f "$ZSH"/random-theme.zsh ]] && . "$ZSH"/random-theme.zsh
+[[ -f "$ZSH_CONFIG_DIR"/random-theme.zsh ]] && . "$ZSH_CONFIG_DIR"/random-theme.zsh
 
 ### Tools
 
-[[ -f "$ZSH"/tools.zsh ]] && . "$ZSH"/tools.zsh
+[[ -f "$ZSH_CONFIG_DIR"/tools.zsh ]] && . "$ZSH_CONFIG_DIR"/tools.zsh
 
 ### Languages
 
-for f in "$ZSH"/langs/*.zsh(N); do
+for f in "$ZSH_CONFIG_DIR"/langs/*.zsh(N); do
     . "$f"
 done
 
@@ -80,4 +82,7 @@ fi
 ### Local overrides
 
 # Machine-specific config, not tracked by chezmoi
-[[ -f "$ZSH"/.zshrc.local ]] && . "$ZSH"/.zshrc.local
+[[ -f "$ZSH_CONFIG_DIR"/zshrc.local ]] && . "$ZSH_CONFIG_DIR"/zshrc.local
+
+# Load widget plugins last, after fzf, keybindings and local customizations.
+[[ -f "$ZSH_CONFIG_DIR"/plugins.zsh ]] && . "$ZSH_CONFIG_DIR"/plugins.zsh

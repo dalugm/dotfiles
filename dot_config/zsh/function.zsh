@@ -1,20 +1,5 @@
 #!/usr/bin/env zsh
 
-# Add $1 as path to PATH, do not effect PATH if path not exists
-add_path() {
-    [[ -d "$1" && ":$PATH:" != *":$1:"* ]] && PATH="$1:$PATH"
-}
-
-# Like `add_path()`, but put behind PATH
-add_path_behind() {
-    [[ -d "$1" && ":$PATH:" != *":$1:"* ]] && PATH="$PATH:$1"
-}
-
-# Check command whether exists
-command_exists() {
-    command -v "$1" >/dev/null 2>&1
-}
-
 # Create new directories and then enters the last one
 mkd() {
     mkdir -p "$@" && cd "$_" || return 1
@@ -61,14 +46,14 @@ git_update_all() {
 # 2. lazyload to init function
 # 3. continue executing function
 ## Usage:
-# 1. Define function "_my_lazyload__command_[command name]" that will init the command
+# 1. Define function "_my_lazyload_command_[command name]" that will init the command
 # 2. my_lazyload_add_command [command name]
 my_lazyload_add_command() {
     local command_name=$1
     eval "${command_name}() { \
                     unfunction ${command_name}; \
-                    _my_lazyload_command_${command_name}; \
-                    return ${command_name} \"\$@\"; \
+                    _my_lazyload_command_${command_name} || return \$?; \
+                    ${command_name} \"\$@\"; \
     }"
 }
 

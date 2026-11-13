@@ -11,8 +11,7 @@
 	autocrlf = false
 	# Avoid Windows problem.
 	filemode = false
-[credential]
-	helper = store
+# Use the credential helper provided by the platform's Git installation.
 [pull]
 	rebase = true
 [fetch]

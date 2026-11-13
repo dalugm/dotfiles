@@ -1,0 +1,13 @@
+# Bash reads this instead of .profile when it exists.
+if [ -r "$HOME/.profile" ]; then
+    . "$HOME/.profile"
+fi
+
+# Interactive login shells also need the regular interactive configuration.
+case $- in
+    *i*)
+        if [ -r "$HOME/.bashrc" ]; then
+            . "$HOME/.bashrc"
+        fi
+        ;;
+esac

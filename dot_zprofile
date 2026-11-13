@@ -1,0 +1,4 @@
+# Zsh does not read .profile automatically.
+if [[ -r "$HOME/.profile" ]]; then
+    . "$HOME/.profile"
+fi

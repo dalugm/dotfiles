@@ -1,8 +1,10 @@
 # ${HOME}/.bashrc — interactive shell configuration
 [[ $- != *i* ]] && return
 
+[[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ]] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
+
 # Path to bash configs, distributed into smaller files
-export BASH="$HOME/.config/bash"
+export BASH_CONFIG_DIR="$XDG_CONFIG_HOME/bash"
 
 ### Environment
 
@@ -30,26 +32,22 @@ export HISTTIMEFORMAT='%F %T '      # timestamp format
 
 ### Source modules
 
-[[ -f "$BASH"/function.sh ]] && . "$BASH"/function.sh
-[[ -f "$BASH"/alias.sh ]] && . "$BASH"/alias.sh
-[[ -f "$BASH"/plugins/colorman.sh ]] && . "$BASH"/plugins/colorman.sh
+[[ -f "$BASH_CONFIG_DIR"/function.sh ]] && . "$BASH_CONFIG_DIR"/function.sh
+[[ -f "$BASH_CONFIG_DIR"/alias.sh ]] && . "$BASH_CONFIG_DIR"/alias.sh
+[[ -f "$BASH_CONFIG_DIR"/plugins/colorman.sh ]] && . "$BASH_CONFIG_DIR"/plugins/colorman.sh
 
 ### Prompt
 
 PROMPT_RANDOM_CANDIDATES=(bash simple zsh)
-[[ -f "$BASH"/random-theme.sh ]] && . "$BASH"/random-theme.sh
-
-### Path
-
-add_path "$HOME"/.local/bin
+[[ -f "$BASH_CONFIG_DIR"/random-theme.sh ]] && . "$BASH_CONFIG_DIR"/random-theme.sh
 
 ### Tools
 
-[[ -f "$BASH"/tools.sh ]] && . "$BASH"/tools.sh
+[[ -f "$BASH_CONFIG_DIR"/tools.sh ]] && . "$BASH_CONFIG_DIR"/tools.sh
 
 ### Languages
 
-for f in "$BASH"/langs/*.sh; do
+for f in "$BASH_CONFIG_DIR"/langs/*.sh; do
     [[ -f "$f" ]] && . "$f"
 done
 
@@ -64,4 +62,4 @@ fi
 ### Local overrides
 
 # Machine-specific config, not tracked by chezmoi
-[[ -f "$BASH"/.bashrc.local ]] && . "$BASH"/.bashrc.local
+[[ -f "$BASH_CONFIG_DIR"/bashrc.local ]] && . "$BASH_CONFIG_DIR"/bashrc.local

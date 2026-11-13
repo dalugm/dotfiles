@@ -8,6 +8,7 @@
   - [[#just-recipe-reference][Just Recipe Reference]]
 - [[#directory-structure][Directory Structure]]
 - [[#key-conventions][Key Conventions]]
+  - [[#shell-startup][Shell Startup]]
   - [[#chezmoi-naming-rules][chezmoi Naming Rules]]
   - [[#adding-a-new-language-config][Adding a New Language Config]]
   - [[#machine-specific-overrides][Machine-Specific Overrides]]
@@ -55,7 +56,7 @@ Push to remote after applying the changes to your local machine:
 
 #+begin_src bash-ts
 # Option A: edit the source file directly, then apply
-nvim dot_config/zsh/dot_zshrc
+nvim dot_config/zsh/zshrc
 just apply
 
 # Option B: open the repository copy through the task interface, then apply
@@ -133,25 +134,29 @@ repository's files; Git pulls, commits, and pushes remain explicit steps.
 dotfiles/
 ├── dot_config/            # -> ~/.config/
 │   ├── zsh/               #   Zsh configs
-│   │   ├── dot_zshrc      #     Main config (sourced via ~/.zshrc symlink)
+│   │   ├── zshrc          #     Main config (sourced via ~/.zshrc symlink)
 │   │   ├── langs/*.zsh    #     Language-specific configs
 │   │   ├── tools.zsh      #     CLI tools (mise, fzf, zoxide…)
 │   │   ├── alias.zsh      #     Shell aliases
 │   │   ├── function.zsh   #     Shell functions
 │   │   └── completion.zsh #    Completion settings
 │   ├── bash/              #   Bash configs (parallel to zsh/)
+│   ├── shell/             #   Shared POSIX environment and interactive CLI settings
 │   ├── git/config         #   Git global config
 │   ├── tmux/tmux.conf     #   tmux config
 │   ├── helix/             #   Helix editor config
 │   └── …                  #   Other app configs
-├── dot_zshenv             # -> ~/.zshenv (XDG vars, PATH)
+├── dot_zshenv             # -> ~/.zshenv (loads shared environment)
+├── dot_profile            # -> ~/.profile (common login environment)
+├── dot_bash_profile       # -> ~/.bash_profile (.profile + interactive .bashrc)
+├── dot_zprofile           # -> ~/.zprofile (loads .profile)
 ├── dot_bunfig.toml        # -> ~/.bunfig.toml
 ├── dot_editorconfig       # -> ~/.editorconfig
 ├── dot_globalrc           # -> ~/.globalrc (GNU Global)
 ├── dot_ideavimrc          # -> ~/.ideavimrc
 ├── dot_npmrc              # -> ~/.npmrc
-├── symlink_dot_zshrc      # -> ~/.zshrc -> .config/zsh/.zshrc
-├── symlink_dot_bashrc     # -> ~/.bashrc -> .config/bash/.bashrc
+├── symlink_dot_zshrc      # -> ~/.zshrc -> .config/zsh/zshrc
+├── symlink_dot_bashrc     # -> ~/.bashrc -> .config/bash/bashrc
 ├── justfile               # Just recipes (not managed by chezmoi)
 ├── nix-darwin/            # Nix-Darwin config
 ├── nixos/                 # NixOS config
@@ -161,14 +166,37 @@ dotfiles/
 
 * Key Conventions
 
+** Shell Startup
+
+- =.profile= loads =shell/env.sh=, Homebrew's login environment and Cargo.
+- =.bash_profile= loads =.profile=, then =.bashrc= only for interactive shells.
+- =.zshenv= loads only =shell/env.sh=; it stays quiet for scripts and SSH commands.
+- =.zprofile= loads =.profile=; Zsh does not read it automatically.
+- =.bashrc= and =.zshrc= also load =shell/env.sh= so standalone interactive shells
+  work without inheriting a login shell's environment.
+- =shell/env.sh= owns XDG defaults and the shared, duplicate-safe PATH helpers.
+  It respects pre-existing XDG variables and does not create directories.
+- =shell/tools.sh= owns shared interactive CLI settings (Bun, pnpm, fzf, etc.);
+  =bash/tools.sh= and =zsh/tools.zsh= keep shell-specific initialization.
+- =shell/langs/= holds shared Go and Ruby environment settings; the per-shell
+  language modules delegate to these files. Explicit =GOPATH= and
+  =RUBY_CONFIGURE_OPTS= values are preserved.
+- Login setup removes duplicate PATH entries after Homebrew and Cargo setup,
+  retaining the first occurrence and the original search order.
+- Zsh's optional Homebrew widget plugins are loaded last by =zsh/plugins.zsh=.
+- Zsh completion dumps live at =$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION=,
+  keeping generated files out of configuration directories and separating versions.
+- Use =BASH_CONFIG_DIR= and =ZSH_CONFIG_DIR= for the per-shell configuration
+  directories, including in machine-specific overrides.
+
 ** chezmoi Naming Rules
 
 | Source                     | Target                               |
 |----------------------------+--------------------------------------|
 | =dot_zshrc=                | =~/.zshrc=                           |
 | =dot_config/zsh/alias.zsh= | =~/.config/zsh/alias.zsh=            |
-| =dot_config/zsh/dot_zshrc= | =~/.config/zsh/.zshrc=               |
-| =symlink_dot_zshrc=        | =~/.zshrc= -> =~/.config/zsh/.zshrc= |
+| =dot_config/zsh/zshrc=     | =~/.config/zsh/zshrc=                |
+| =symlink_dot_zshrc=        | =~/.zshrc= -> =~/.config/zsh/zshrc=  |
 
 - =dot_= → leading dot in target path
 - =dot_config/= → =~/.config/=
@@ -188,17 +216,25 @@ everything.
 
 ** Machine-Specific Overrides
 
-Create =.zshrc.local= or =.bashrc.local= in =~/.config/zsh/= (or
+Create =zshrc.local= or =bashrc.local= in =~/.config/zsh/= (or
 =~/.config/bash/=):
 
 #+begin_src bash-ts
-# ~/.config/zsh/.zshrc.local
+# ~/.config/zsh/zshrc.local
 export GIT_AUTHOR_NAME="My Name"
 export GIT_AUTHOR_EMAIL="my.email@work.com"
 #+end_src
 
-These files are sourced at the end of =.zshrc= / =.bashrc= but NOT
-managed by chezmoi.
+These files are sourced near the end of =.zshrc= / =.bashrc=, before Zsh's
+widget plugins. They are excluded from chezmoi and Git together with the
+generated completion caches.
+
+=~/.docker/config.json= stays local as well: it contains Docker authentication
+settings and the selected context. Install Docker/Colima and select the context
+on each machine instead of synchronizing this runtime state.
+
+Git uses the credential helper supplied by the platform's Git installation;
+this repository does not enable the plaintext =store= helper.
 
 * Windows Notes
 

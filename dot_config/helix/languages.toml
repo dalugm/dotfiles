@@ -30,26 +30,3 @@ formatter = { command = "oxfmt", args = ["--stdin-filepath", "%{buffer_name}"] }
 [[language]]
 name = "tsx"
 formatter = { command = "oxfmt", args = ["--stdin-filepath", "%{buffer_name}"] }
-
-[[language]]
-name = "vue"
-formatter = { command = "oxfmt", args = ["--stdin-filepath", "%{buffer_name}"] }
-language-servers = ["vtsls", "vue-language-server"]
-
-# Language servers.
-
-[language-server.vtsls]
-command = "vtsls"
-args = ["--stdio"]
-
-[language-server.vtsls.config]
-hostInfo = "helix"
-vtsls.tsserver.globalPlugins = [
-  { name = "@vue/typescript-plugin", location = "~/.bun/install/global/node_modules/@vue/language-server", languages = [
-    "vue",
-  ], configNamespace = "typescript" },
-]
-
-[language-server.vue-language-server]
-command = "vue-language-server"
-args = ["--stdio"]

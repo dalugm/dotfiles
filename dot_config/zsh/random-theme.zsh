@@ -6,7 +6,7 @@ local -a themes
 if [[ -n "$PROMPT_RANDOM_CANDIDATES[@]" ]]; then
     themes+=(${=PROMPT_RANDOM_CANDIDATES})
 else
-    themes+=("$ZSH"/themes/*.zsh-theme(N:t:r))
+    themes+=("$ZSH_CONFIG_DIR"/themes/*.zsh-theme(N:t:r))
 fi
 
 # Ensure we have themes to select
@@ -16,11 +16,11 @@ integer rand=$RANDOM%$#themes+1
 local theme=${themes[$rand]}
 
 # Extracted theme file paths
-local file="$ZSH"/themes/"$theme".zsh-theme
+local file="$ZSH_CONFIG_DIR"/themes/"$theme".zsh-theme
 
 # Source theme if exists
 if [[ -f "$file" ]]; then
-    source "$file"
+    source "$file" || return $?
     echo "Theme '$theme' loaded"
     return 0
 else

@@ -5,9 +5,17 @@ nix-darwin
 nixos
 vendors
 
-dot_docker/daemon.json
+# Machine-specific shell settings and generated completion caches.
+.config/bash/bashrc.local
+.config/zsh/zshrc.local
+.cache/zsh
+.cache/zsh/**
+
+# Docker CLI credentials and the selected context belong to this machine.
+.docker/config.json
+.docker/daemon.json
 
 {{- if ne .chezmoi.os "linux" }}
-dot_config/containers/registries.conf
-dot_config/docker/daemon.json
+.config/containers/registries.conf
+.config/docker/daemon.json
 {{- end }}

@@ -1,4 +1,1 @@
-if [[ -d "$HOME/go" ]]; then
-    export GOPATH="$HOME/go"
-    add_path "$GOPATH/bin"
-fi
+[[ -r "$XDG_CONFIG_HOME/shell/langs/go.sh" ]] && . "$XDG_CONFIG_HOME/shell/langs/go.sh"

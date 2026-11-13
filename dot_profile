@@ -1,0 +1,22 @@
+# Login-shell environment (POSIX sh compatible)
+if [ -r "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh" ]; then
+    . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
+fi
+
+# Homebrew's remaining environment is only needed once per login environment.
+if command -v brew >/dev/null 2>&1 && [ -z "${HOMEBREW_PREFIX:-}" ]; then
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        eval "$(brew shellenv zsh)"
+    else
+        eval "$(brew shellenv bash)"
+    fi
+fi
+
+if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
+fi
+
+# Homebrew may add bin/sbin a second time after the shared PATH bootstrap.
+if command -v deduplicate_path >/dev/null 2>&1; then
+    deduplicate_path
+fi

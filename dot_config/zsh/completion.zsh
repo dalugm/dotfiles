@@ -39,7 +39,21 @@ zstyle ':completion:*' list-colors ''
 zstyle ':completion:*:*:kill:*:processes' list-colors '=(#b) #([0-9]#) ([0-9a-z-]#)*=01;34=0=01'
 
 # Enable zsh completion system
-autoload -Uz compinit && compinit
+for completion_prefix in "${HOMEBREW_PREFIX:-/opt/homebrew}" /usr/local /home/linuxbrew/.linuxbrew; do
+    completion_dir="$completion_prefix/share/zsh/site-functions"
+    if [[ -d "$completion_dir" && ${fpath[(Ie)$completion_dir]} -eq 0 ]]; then
+        fpath=("$completion_dir" $fpath)
+    fi
+done
+unset completion_prefix completion_dir
+autoload -Uz compinit
+# System and Homebrew Zsh may have different versions and completion sets.
+if mkdir -p "$XDG_CACHE_HOME/zsh"; then
+    compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+else
+    # Completion should still work when the cache directory is unavailable.
+    compinit -D
+fi
 
 # Load bash completion functions for compatibility
 autoload -U +X bashcompinit && bashcompinit
