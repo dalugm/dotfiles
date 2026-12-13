@@ -1,0 +1,6 @@
+{
+  "navigation.left": ["left", "ctrl+b"],
+  "navigation.right": ["right", "ctrl+f"],
+  "navigation.up": ["up", "ctrl+p"],
+  "navigation.down": ["down", "ctrl+n"]
+}
